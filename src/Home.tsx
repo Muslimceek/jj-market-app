@@ -890,7 +890,7 @@ export function Home() {
         <SectionHead title={ui.catsTitle} onAll={() => tab('cats')} />
         <div className="bento-cats">
           <button className="bcat bcat-sale" onClick={() => push('list', { kind: 'sale', title: t.discount })}>
-            <span className="bcat-ic-box"><Percent size={22} strokeWidth={2.4} /></span>
+            <div className="bcat-img"><img src="/data/cats/cat_015.webp" alt="" loading="lazy" /></div>
             <b>{t.discount}</b>
           </button>
           {activeCats.map((c) => (

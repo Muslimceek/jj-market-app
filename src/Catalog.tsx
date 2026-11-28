@@ -115,11 +115,11 @@ export function Categories() {
       <div className="cat-split">
         <aside className="cat-rail">
           <button className={'cr-item' + (selId === 'sale' ? ' on' : '')} onClick={() => setSelId('sale')}>
-            <span className="cr-ic sale"><Percent size={17} strokeWidth={2.5} /></span>
+            <span className="cr-thumb"><img src="/data/cats/cat_015.webp" alt="" loading="lazy" /></span>
             <span>{t.discount}</span>
           </button>
           <button className={'cr-item' + (selId === 'favs' ? ' on' : '')} onClick={() => setSelId('favs')}>
-            <span className="cr-ic heart"><Heart size={16} fill={selId === 'favs' ? '#fff' : '#d92d53'} color={selId === 'favs' ? '#fff' : '#d92d53'} /></span>
+            <span className="cr-thumb"><img src="/data/cats/cat_016.webp" alt="" loading="lazy" /></span>
             <span>{t.favorites}</span>
           </button>
           {activeCats.map((c) => {

@@ -2247,20 +2247,29 @@ img { display: block; }
 .jja-welcome p { margin: 8px 0 0; font-size: 13.8px; color: rgba(255, 255, 255, .82); max-width: 276px; line-height: 1.48; }
 
 /* ---------- Rich real-photo category tiles & grouped segment cards (Золото / Бриллианты / Серебро / Бижутерия) ---------- */
+.bcat-img,
+.cr-thumb,
+.sac-left img {
+  background: #fff;
+}
 .bcat-img img,
 .cr-thumb img,
 .sac-left img {
-  object-fit: cover;
-  padding: 0;
+  object-fit: contain;
+  padding: 3px;
 }
 .cp-sub-tile .cps-img {
   width: 100%;
   aspect-ratio: 1 / 1;
   height: auto;
   border-radius: 12px;
-  background: #f5f4f8;
+  background: #fff;
   overflow: hidden;
-  border: 1px solid rgba(20, 20, 32, .05);
+  border: 1px solid rgba(20, 20, 32, .06);
+}
+.cp-sub-tile .cps-img img {
+  object-fit: contain;
+  padding: 4px;
 }
 .cp-sub-tile .cps-lbl {
   display: flex;
@@ -2298,6 +2307,11 @@ img { display: block; }
 .cp-sub-tile.group .cps-img {
   aspect-ratio: 4 / 3;
   border-radius: 10px;
+  background: #fff;
+}
+.cp-sub-tile.group .cps-img img {
+  object-fit: contain;
+  padding: 5px;
 }
 .cp-sub-tile.group .cps-lbl {
   align-items: flex-start;
@@ -2315,5 +2329,10 @@ img { display: block; }
   width: 48px;
   height: 48px;
   border-radius: 11px;
-  border: 1px solid rgba(20, 20, 32, .06);
+  background: #fff;
+  border: 1px solid rgba(20, 20, 32, .07);
+}
+.svc-img img {
+  object-fit: contain;
+  padding: 3px;
 }
