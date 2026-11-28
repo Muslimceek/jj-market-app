@@ -2245,3 +2245,75 @@ img { display: block; }
 }
 .jja-welcome h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.4px; color: #fff; }
 .jja-welcome p { margin: 8px 0 0; font-size: 13.8px; color: rgba(255, 255, 255, .82); max-width: 276px; line-height: 1.48; }
+
+/* ---------- Rich real-photo category tiles & grouped segment cards (Золото / Бриллианты / Серебро / Бижутерия) ---------- */
+.bcat-img img,
+.cr-thumb img,
+.sac-left img {
+  object-fit: cover;
+  padding: 0;
+}
+.cp-sub-tile .cps-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 12px;
+  background: #f5f4f8;
+  overflow: hidden;
+  border: 1px solid rgba(20, 20, 32, .05);
+}
+.cp-sub-tile .cps-lbl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+.cp-sub-tile .cps-lbl b {
+  font-size: 10.8px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cp-sub-tile .cps-lbl small {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--p);
+}
+.cp-sub-grid.groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.cp-sub-tile.group {
+  padding: 7px 7px 9px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(18, 16, 30, .04);
+}
+.cp-sub-tile.group .cps-img {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+.cp-sub-tile.group .cps-lbl {
+  align-items: flex-start;
+  text-align: left;
+  padding: 2px 2px 0;
+}
+.cp-sub-tile.group .cps-lbl b {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.cp-sub-tile.group .cps-lbl small {
+  font-size: 10.5px;
+}
+.svc-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  border: 1px solid rgba(20, 20, 32, .06);
+}

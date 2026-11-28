@@ -9,11 +9,14 @@ import { TopBar, Grid, Sheet, Empty } from './ui'
 import { LensAiIcon } from './VisualSearch'
 import { AddressSheet, addrMeta } from './Home'
 
+const isRealImg = (img?: string | null) =>
+  !!img && /\.(webp|jpe?g|png)$/i.test(img) && !img.includes('1F454') && !img.includes('shopping?')
+
 /* ---------- КОМПАКТНЫЙ ДВУХПАНЕЛЬНЫЙ КАТАЛОГ (как в Ozon / Trendyol / Kaspi — поиск за 1 секунду) ---------- */
 export function Categories() {
-  const { cat, push, t, lang, s, sheet } = useApp()
+  const { cat, push, t, lang, s, sheet, money } = useApp()
   const addr = addrMeta(s)
-  const activeCats = useMemo(() => cat.categories.filter((c) => c.count > 0), [cat.categories])
+  const activeCats = useMemo(() => cat.categories.filter((c) => c.count > 0 || c.children.length > 0), [cat.categories])
   const [selId, setSelId] = useState<string>('sale')
 
   const selectedCat = useMemo(() => activeCats.find((c) => c.id === selId) ?? null, [activeCats, selId])
@@ -28,11 +31,10 @@ export function Categories() {
 
   const rightSubs = useMemo(() => {
     if (!selectedCat) return []
-    const subs = selectedCat.children.filter((ch) => ch.count > 0 || ch.children.length > 0)
-    return subs.map((sub) => {
-      const sample = productsIn(cat, sub).find((p) => p.images[0])
-      const validSubImg = sub.image && /\.(webp|jpe?g|png)$/i.test(sub.image) && !sub.image.includes('1F454') ? sub.image : null
-      return { sub, img: sample?.images[0] || validSubImg || selectedCat.image }
+    return selectedCat.children.map((sub) => {
+      const sample = productsIn(cat, sub).find((p) => isRealImg(p.images[0]))
+      const validSubImg = isRealImg(sub.image) ? sub.image : null
+      return { sub, img: validSubImg || sample?.images[0] || selectedCat.image }
     })
   }, [selectedCat, cat])
 
@@ -54,14 +56,24 @@ export function Categories() {
     const map: Record<string, string> = {
       'Женская одежда': 'Женщинам',
       'Мужская одежда': 'Мужчинам',
+      'Детская одежда': 'Детям',
       'Женская обувь': 'Жен. обувь',
       'Мужская обувь': 'Муж. обувь',
       'Детская обувь': 'Дет. обувь',
       'Сумки и аксессуары': 'Сумки',
       'Красота и уход': 'Красота',
+      'БАДы и витамины': 'Витамины',
       'Товары для дома': 'Для дома',
+      'Украшения': 'Украшения',
       'Продукты питания': 'Продукты',
-      'Бытовая химия': 'Химия',
+      'Автозапчасти': 'Авто',
+      'Бытовая химия': 'Уборка',
+      'Çantalar ve Aksesuarlar': 'Çanta',
+      'Güzellik ve Bakım': 'Kozmetik',
+      'Diyet takviyeleri ve vitaminler': 'Vitamin',
+      'Ev Temizlik Ürünleri': 'Temizlik',
+      'Oto Yedek Parça': 'Oto Parça',
+      'Gıda Ürünleri': 'Gıda',
     }
     return map[name] || name
   }
@@ -169,23 +181,30 @@ export function Categories() {
             </div>
           )}
 
-          {/* Компактная 3-колоночная сетка подкатегорий выбранной категории */}
-          {rightSubs.length > 0 && (
-            <div className="cp-sub-grid">
-              {rightSubs.map(({ sub, img }) => (
-                <button
-                  key={sub.id}
-                  className="cp-sub-tile"
-                  onClick={() => push(sub.children.length ? 'subcats' : 'list', sub.children.length ? { id: sub.id } : { kind: 'cat', id: sub.id, title: tx(sub.name, lang) })}
-                >
-                  <span className="cps-img">
-                    {img ? <img src={'/' + img} alt="" loading="lazy" /> : <ShoppingBag size={18} color="#AE33FF" />}
-                  </span>
-                  <span>{tx(sub.name, lang)}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Сетка подкатегорий: 2-колоночные крупные фото-карточки для разделов (Золото / Бриллианты / Серебро / Бижутерия) и 3-колоночные фото-плитки для остальных */}
+          {rightSubs.length > 0 && (() => {
+            const hasGroups = rightSubs.some(({ sub }) => sub.children.length > 0)
+            const subWord = lang === 'tr' ? 'bölüm' : lang === 'kk' ? 'бөлім' : 'разд.'
+            return (
+              <div className={'cp-sub-grid' + (hasGroups ? ' groups' : '')}>
+                {rightSubs.map(({ sub, img }) => (
+                  <button
+                    key={sub.id}
+                    className={'cp-sub-tile' + (hasGroups ? ' group' : '')}
+                    onClick={() => push(sub.children.length ? 'subcats' : 'list', sub.children.length ? { id: sub.id } : { kind: 'cat', id: sub.id, title: tx(sub.name, lang) })}
+                  >
+                    <span className="cps-img">
+                      {img ? <img src={'/' + img} alt="" loading="lazy" /> : <ShoppingBag size={18} color="#AE33FF" />}
+                    </span>
+                    <span className="cps-lbl">
+                      <b>{tx(sub.name, lang)}</b>
+                      {sub.children.length > 0 && <small>{sub.children.length} {subWord} →</small>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )
+          })()}
 
           {/* Новое: Топ бренды именно этого раздела */}
           {sectionBrands.length > 0 && (
@@ -216,7 +235,7 @@ export function Categories() {
                       <img src={'/' + p.images[0]} alt="" loading="lazy" />
                       {p.pct > 0 && <em>-{p.pct}%</em>}
                     </div>
-                    <b>{fmt(p.price)} ₸</b>
+                    <b>{money(p.price)}</b>
                     <span>{tx(p.name, lang)}</span>
                   </button>
                 ))}
@@ -246,8 +265,7 @@ export function SubCats({ id }: { id: string }) {
   const { cat, push, t, lang } = useApp()
   const c = findCat(cat.categories, id)
   if (!c) return null
-  const activeChildren = c.children.filter((x) => x.count > 0 || x.children.length > 0)
-  const list = activeChildren.length ? activeChildren : c.children
+  const list = c.children
   const catProds = useMemo(() => productsIn(cat, c), [cat, c])
   const brands = useMemo(() => {
     const map = new Map<string, number>()
@@ -278,11 +296,11 @@ export function SubCats({ id }: { id: string }) {
           <ChevronRight size={18} />
         </button>
 
-        {/* Визуальная 2-колоночная сетка подкатегорий с фото товаров */}
+        {/* Визуальная 2-колоночная сетка подкатегорий с реальными фото */}
         <div className="sub-visual-grid">
           {list.map((x) => {
-            const validImg = x.image && /\.(webp|jpe?g|png)$/i.test(x.image) && !x.image.includes('1F454') ? x.image : null
-            const sampleImg = productsIn(cat, x).find((p) => p.images[0])?.images[0] || validImg || c.image
+            const validImg = isRealImg(x.image) ? x.image : null
+            const sampleImg = validImg || productsIn(cat, x).find((p) => isRealImg(p.images[0]))?.images[0] || c.image
             return (
               <button
                 key={x.id}

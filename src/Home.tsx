@@ -546,7 +546,7 @@ export function Home() {
   const saleProds = useMemo(() => [...P].filter((p) => p.pct > 0 || p.old > 0).sort((a, b) => b.pct - a.pct || b.reviews - a.reviews), [P])
   const popProds = useMemo(() => [...P].sort((a, b) => (b.rating * 10 + b.reviews + (b.pct ? 4 : 0)) - (a.rating * 10 + a.reviews + (a.pct ? 4 : 0)) || b.stock - a.stock), [P])
   const newProds = useMemo(() => [...P].sort((a, b) => (b.created || '').localeCompare(a.created || '')), [P])
-  const activeCats = useMemo(() => cat.categories.filter((c) => c.count > 0), [cat.categories])
+  const activeCats = useMemo(() => cat.categories.filter((c) => c.count > 0 || c.children.length > 0), [cat.categories])
 
   const topBrands = useMemo(() => {
     return [...cat.filters.brands]
